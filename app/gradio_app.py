@@ -2,22 +2,41 @@ import gradio as gr
 from src.predict import EmotionPredictor
 import logging
 
+try:
+    import spaces
+    gpu_decorator = spaces.GPU
+except ImportError:
+    gpu_decorator = lambda fn: fn
+
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 
+_predictor = None
+
+
+def get_predictor():
+    global _predictor
+    if _predictor is None:
+        _predictor = EmotionPredictor(models_dir="models")
+    return _predictor
+
+
+@gpu_decorator
+def classify_image(img):
+    if img is None:
+        return None
+    return get_predictor().predict_image(img)
+
+
 def launch_app():
-    try:
-        predictor = EmotionPredictor(models_dir="models")
-    except Exception as e:
-        logging.error(f"Failed to load model for Gradio app: {e}")
-        print("Please ensure the model is trained before running the app.")
-        return
+    # Preload only when running locally without ZeroGPU worker isolation
+    if gpu_decorator is not getattr(__import__('sys').modules.get('spaces', None), 'GPU', None):
+        try:
+            get_predictor()
+        except Exception as e:
+            logging.error(f"Failed to load model for Gradio app: {e}")
+            print("Please ensure the model is trained before running the app.")
+            return
 
-    def classify_image(img):
-        if img is None:
-            return None
-        return predictor.predict_image(img)
-
-    # Use a premium glass theme
     theme = gr.themes.Glass(
         primary_hue="indigo",
         secondary_hue="blue",
@@ -41,25 +60,26 @@ def launch_app():
             2. Click **Predict Emotion** to analyze the expression.
             """
         )
-        
+
         with gr.Row():
             with gr.Column(scale=1):
                 input_image = gr.Image(type="numpy", label="Input Image (Upload or Webcam)")
                 submit_btn = gr.Button("🔍 Predict Emotion", variant="primary", size="lg")
-            
+
             with gr.Column(scale=1):
                 output_labels = gr.Label(num_top_classes=7, label="Predicted Emotion Probabilities")
-                
+
         submit_btn.click(fn=classify_image, inputs=input_image, outputs=output_labels)
-        
+
         gr.Markdown(
             """
             ---
             *Built with TensorFlow, OpenCV, and Gradio.*
             """
         )
-        
+
     demo.launch(share=False)
+
 
 if __name__ == "__main__":
     launch_app()
