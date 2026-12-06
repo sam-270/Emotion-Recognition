@@ -5,6 +5,8 @@
 ![OpenCV](https://img.shields.io/badge/OpenCV-4.8+-green.svg)
 ![Gradio](https://img.shields.io/badge/Gradio-UI-red.svg)
 
+[![🚀 Launch Live Gradio App](https://img.shields.io/badge/🚀_Launch_Live_Hugging_Face_Space-F59E0B?style=for-the-badge)](https://huggingface.co/spaces/samikazi/emotion-recognition)
+
 A production-ready Deep Learning pipeline for classifying human facial emotions using a custom Convolutional Neural Network (CNN). 
 Trained on the FER2013 dataset to recognize 7 different emotional states: **Angry, Disgust, Fear, Happy, Neutral, Sad, and Surprise**.
 
