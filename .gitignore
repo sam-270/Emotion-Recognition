@@ -13,11 +13,13 @@ env/
 # Jupyter
 .ipynb_checkpoints
 
-# Project Specific (Do not upload large data or models to GitHub)
-data/
-models/
+# Project Specific: ignore raw FER2013 dataset, keep trained model for HF Spaces / Gradio
+data/*
 
-# Ignore everything in outputs EXCEPT the figures directory
+models/*
+!models/emotion_model.keras
+!models/class_indices.json
+
 outputs/*
 !outputs/figures/
 
